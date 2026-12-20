@@ -4,16 +4,14 @@ Color themes for [Texpile](https://texpile.com) made by its users. Browse them a
 
 ## Add your theme
 
-A theme is a folder in `themes/`, named after the theme in lowercase words joined by `-`. Open a pull request that adds the folder. A check runs on every pull request and lists anything to fix.
+Keep your theme in a GitHub repository of your own, in a folder that holds these files:
 
 ```
-themes/
-  night-owl/
-    night-owl.css
-    night-owl/
-      paper.jpg
-    theme.json
-    screenshot.png
+night-owl.css
+night-owl/
+  paper.jpg
+theme.json
+screenshot.png
 ```
 
 | File             | What it is                                                                                                                     |
@@ -39,6 +37,22 @@ themes/
 }
 ```
 
+Then open a pull request that adds your theme to `themes.json` in this repository:
+
+```json
+{ "name": "night-owl", "repo": "your-github-name/texpile-night-owl" }
+```
+
+| Field  | Type   | Default             | Description                                                             |
+| ------ | ------ | ------------------- | ----------------------------------------------------------------------- |
+| `name` | string |                     | The theme's file name without `.css`, in lowercase words joined by `-`. |
+| `repo` | string |                     | Your repository, as `owner/name`. It must be public.                    |
+| `path` | string | the repository root | The folder that holds the theme, for a repository with several themes.  |
+
+A check runs on the pull request and lists anything to fix. Once your theme is listed, the gallery reads it from your repository's default branch. A change you push there reaches the gallery within about 10 minutes.
+
+`themes/` in this repository holds the starter themes.
+
 ## What the check asks for
 
 - The CSS parses and has no `@import`.
@@ -47,7 +61,7 @@ themes/
 - Text is at least 4.5:1 against the background, in light and in dark mode.
 - Every source editor color (`--syntax-*`) is at least 3:1 against the background, in both modes.
 
-To run the check on your computer, clone [texpile/texpile](https://github.com/texpile/texpile) beside this repository, then:
+To run the check on your computer, clone [texpile/texpile](https://github.com/texpile/texpile) beside this repository, then run it. It clones every listed repository.
 
 ```sh
 npm install
@@ -57,4 +71,4 @@ TEXPILE_DIR=../texpile npm run check
 
 ## License
 
-Every theme here is under the MIT License, in [LICENSE](LICENSE). Opening a pull request agrees to that for your theme.
+The starter themes and the scripts here are under the MIT License, in [LICENSE](LICENSE). A listed theme keeps the license of its own repository.

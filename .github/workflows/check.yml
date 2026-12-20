@@ -37,13 +37,3 @@ jobs:
       - run: node scripts/check.mjs
         env:
           TEXPILE_DIR: .texpile
-
-  # texpile.com/themes is built from this repository by texpile/texpile's landing workflow
-  publish:
-    needs: check
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    steps:
-      - run: gh workflow run landing.yml --repo texpile/texpile --ref master
-        env:
-          GH_TOKEN: ${{ secrets.LANDING_DEPLOY_TOKEN }}

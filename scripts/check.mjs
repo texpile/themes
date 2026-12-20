@@ -1,7 +1,10 @@
-// Checks every theme the way a pull request is reviewed: its files, its theme.json, its CSS and its contrast.
+// Checks every listed theme the way a pull request is reviewed: the list entry, the theme's files, its theme.json, its CSS
+// and its contrast. A theme in another repo is cloned from its default branch.
 // TEXPILE_DIR is a checkout of texpile/texpile; the contrast check reads the default theme and the shade fill from it.
 //   TEXPILE_DIR=../texpile node scripts/check.mjs [name...]
-import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import postcss from 'postcss';
@@ -13,12 +16,10 @@ import {
 	MAX_THEME_BYTES,
 	NAME,
 	NAME_MAX,
-	fileSize,
-	folderFiles,
-	installedFiles,
-	readText,
-	themeNames,
-	themePath
+	REPO,
+	REPO_ROOT,
+	readList,
+	themeFolder
 } from './themeFolder.mjs';
 
 const TEXT_CONTRAST = 4.5;
@@ -39,10 +40,9 @@ const SYNTAX = [
 	'deleted'
 ];
 
-function checkFiles(name, problems) {
-	if (!NAME.test(name) || name.length > NAME_MAX)
-		problems.push(`the folder name must be lowercase words joined by -, at most ${NAME_MAX} letters`);
-	const files = folderFiles(name);
+function checkFiles(t, problems) {
+	const { name } = t;
+	const files = t.files();
 	for (const required of [`${name}.css`, 'theme.json', 'screenshot.png'])
 		if (!files.includes(required)) problems.push(`${required} is missing`);
 	for (const f of files) {
@@ -51,14 +51,14 @@ function checkFiles(name, problems) {
 		else if (!ASSET_EXTENSIONS.includes(posix.extname(f).toLowerCase()))
 			problems.push(`${f}: only ${ASSET_EXTENSIONS.join(' ')} files go in the ${name}/ folder`);
 	}
-	const total = installedFiles(name).reduce((sum, f) => sum + fileSize(name, f), 0);
+	const total = t.installed().reduce((sum, f) => sum + t.size(f), 0);
 	if (total > MAX_THEME_BYTES) problems.push(`the theme is ${(total / 1048576).toFixed(1)} MB, more than 2 MB`);
 }
 
-function checkMeta(name, problems) {
+function checkMeta(t, problems) {
 	let meta;
 	try {
-		meta = JSON.parse(readText(name, 'theme.json'));
+		meta = JSON.parse(t.text('theme.json'));
 	} catch (e) {
 		return problems.push(`theme.json: ${e.message}`);
 	}
@@ -78,8 +78,8 @@ function pngSize(bytes) {
 	return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 }
 
-function checkScreenshot(name, problems) {
-	const bytes = readFileSync(themePath(name, 'screenshot.png'));
+function checkScreenshot(t, problems) {
+	const bytes = readFileSync(t.path('screenshot.png'));
 	const size = pngSize(bytes);
 	if (!size) return problems.push('screenshot.png is not a PNG');
 	if (bytes.length > MAX_SCREENSHOT_BYTES) problems.push('screenshot.png is more than 1 MB');
@@ -92,14 +92,15 @@ function urlRefs(value) {
 	return [...value.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/g)].map((m) => m[2]);
 }
 
-function checkCss(name, problems) {
+function checkCss(t, problems) {
+	const { name } = t;
 	let root;
 	try {
-		root = postcss.parse(readText(name, `${name}.css`), { from: `${name}.css` });
+		root = postcss.parse(t.text(`${name}.css`), { from: `${name}.css` });
 	} catch (e) {
 		return problems.push(`${name}.css: ${e.reason ?? e.message} (line ${e.line})`);
 	}
-	const files = folderFiles(name);
+	const files = t.files();
 	root.walkAtRules('import', (rule) => problems.push(`${name}.css line ${rule.source.start.line}: no @import; Texpile loads one file`));
 	function checkRef(ref, line) {
 		if (/^data:/i.test(ref)) return;
@@ -168,8 +169,8 @@ function measure(syntax) {
 	};
 }
 
-async function checkContrast(page, texpile, name, problems) {
-	const css = readText(name, `${name}.css`).replace(/url\([^)]*\)/g, 'none');
+async function checkContrast(page, texpile, t, problems) {
+	const css = t.text(`${t.name}.css`).replace(/url\([^)]*\)/g, 'none');
 	await page.setContent(pageHtml(texpile, css));
 	for (const mode of ['light', 'dark']) {
 		await page.evaluate((m) => {
@@ -198,23 +199,73 @@ async function loadTexpile() {
 	};
 }
 
+function checkEntry(entry, seen, problems) {
+	const keys = Object.keys(entry ?? {})
+		.sort()
+		.join();
+	if (keys !== 'name,repo' && keys !== 'name,path,repo') problems.push('a themes.json entry holds name, repo and an optional path');
+	if (typeof entry?.name !== 'string' || !NAME.test(entry.name) || entry.name.length > NAME_MAX)
+		problems.push(`name: lowercase words joined by -, at most ${NAME_MAX} letters`);
+	if (seen.has(entry?.name)) problems.push('another theme has this name');
+	if (typeof entry?.repo !== 'string' || !REPO.test(entry.repo)) problems.push('repo: owner/name of a GitHub repository');
+	if (entry?.path !== undefined && (typeof entry.path !== 'string' || entry.path.startsWith('/') || entry.path.split('/').includes('..')))
+		problems.push('path: a folder inside the repository');
+}
+
+// git with no system or user config and no credentials: the clone is of a public repository
+function cloneRepo(repo) {
+	const dir = mkdtempSync(join(tmpdir(), 'theme-'));
+	execFileSync('git', ['clone', '--quiet', '--depth', '1', `https://github.com/${repo}.git`, dir], {
+		env: { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' },
+		stdio: 'pipe'
+	});
+	return dir;
+}
+
 const texpile = await loadTexpile();
-const names = process.argv.slice(2).length ? process.argv.slice(2) : themeNames();
+const list = readList();
+const wanted = process.argv.slice(2);
 const browser = await chromium.launch();
 const page = await browser.newPage();
-let failed = 0;
-for (const name of names) {
+const seen = new Set();
+const clones = [];
+let failed = !Array.isArray(list);
+if (failed) console.log('✗ themes.json must be a list');
+for (const entry of Array.isArray(list) ? list : []) {
 	const problems = [];
-	checkFiles(name, problems);
-	const files = folderFiles(name);
-	if (files.includes('theme.json')) checkMeta(name, problems);
-	if (files.includes('screenshot.png')) checkScreenshot(name, problems);
-	if (files.includes(`${name}.css`)) {
-		checkCss(name, problems);
-		await checkContrast(page, texpile, name, problems);
+	checkEntry(entry, seen, problems);
+	seen.add(entry?.name);
+	if (wanted.length && !wanted.includes(entry?.name)) continue;
+	if (!problems.length) {
+		let root = REPO_ROOT;
+		if (entry.repo !== 'texpile/themes') {
+			try {
+				root = cloneRepo(entry.repo);
+				clones.push(root);
+			} catch {
+				problems.push(`could not clone https://github.com/${entry.repo}`);
+			}
+		}
+		const dir = join(root, entry.path ?? '');
+		if (problems.length) {
+			// nothing to read
+		} else if (!existsSync(dir)) problems.push(`${entry.repo} has no folder ${entry.path}`);
+		else {
+			const t = themeFolder(dir, entry.name);
+			checkFiles(t, problems);
+			const files = t.files();
+			if (files.includes('theme.json')) checkMeta(t, problems);
+			if (files.includes('screenshot.png')) checkScreenshot(t, problems);
+			if (files.includes(`${entry.name}.css`)) {
+				checkCss(t, problems);
+				await checkContrast(page, texpile, t, problems);
+			}
+		}
 	}
-	if (problems.length) failed++;
-	console.log(problems.length ? `✗ ${name}\n${problems.map((p) => `  - ${p}`).join('\n')}` : `✓ ${name}`);
+	if (problems.length) failed = true;
+	const label = `${entry?.name} (${entry?.repo}${entry?.path ? `/${entry.path}` : ''})`;
+	console.log(problems.length ? `✗ ${label}\n${problems.map((p) => `  - ${p}`).join('\n')}` : `✓ ${label}`);
 }
 await browser.close();
+for (const dir of clones) rmSync(dir, { recursive: true, force: true });
 process.exit(failed ? 1 : 0);
