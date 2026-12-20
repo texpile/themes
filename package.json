@@ -1,0 +1,16 @@
+{
+	"name": "texpile-themes",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "node scripts/check.mjs",
+		"build": "node scripts/build.mjs"
+	},
+	"devDependencies": {
+		"playwright": "1.63.0",
+		"postcss": "8.5.35"
+	},
+	"engines": {
+		"node": ">=24"
+	}
+}

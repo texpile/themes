@@ -1,0 +1,49 @@
+:root {
+	--color-primary-100: #dbe8d6;
+	--color-primary-500: #4f7a4a;
+	--color-primary-900: #1d3320;
+
+	--color-secondary-500: #8a6b3c;
+	--color-tertiary-500: #4d6f86;
+
+	--color-success-500: #3f8a4f;
+	--color-warning-500: #b98a1d;
+	--color-error-500: #b5473a;
+
+	--color-surface-50: #f4f6f1;
+	--color-surface-100: #e8ece4;
+	--color-surface-200: #d6ddd0;
+	--color-surface-300: #bfc8b8;
+	--color-surface-500: #77836f;
+	--color-surface-800: #2e382f;
+	--color-surface-900: #222b23;
+	--color-surface-950: #18201a;
+
+	--radius-base: 0.375rem;
+	--radius-container: 0.5rem;
+
+	--syntax-comment: light-dark(#6b7766, #8e9b88);
+	--syntax-keyword: light-dark(#8f5a1e, #e0b072);
+	--syntax-import: light-dark(#6a5a8f, #b7a8e0);
+	--syntax-command: light-dark(#3f6b3a, #9fd08f);
+	--syntax-math-ident: light-dark(#2d6a7a, #86c6d6);
+	--syntax-math-text: light-dark(#5a6b2a, #c4d48c);
+	--syntax-literal: light-dark(#8a5a1a, #e8b46a);
+	--syntax-string: light-dark(#2f6b55, #92d4b8);
+	--syntax-url: light-dark(#2d5f86, #8fbde0);
+	--syntax-monospace: light-dark(#5a5a3a, #cfcfa4);
+	--syntax-operator: light-dark(#8a4a5a, #e0a0b0);
+	--syntax-inserted: light-dark(#3f8a4f, #93d6a0);
+	--syntax-deleted: light-dark(#a83a32, #f0a094);
+}
+
+[data-mode='dark'] {
+	--color-primary-500: #7fae74;
+
+	--color-surface-50: #e3eadf;
+	--color-surface-100: #d0d9cb;
+	--color-surface-200: #b4c0ae;
+	--color-surface-800: #253026;
+	--color-surface-900: #1a221c;
+	--color-surface-950: #121813;
+}

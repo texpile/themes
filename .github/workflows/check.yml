@@ -1,0 +1,49 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: texpile/texpile
+          path: .texpile
+          sparse-checkout: |
+            apps/texpile-editor/texpile-default-theme.css
+            apps/texpile-editor/src/texpile-tokens.css
+            apps/texpile-editor/src/lib/customThemes
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: node scripts/check.mjs
+        env:
+          TEXPILE_DIR: .texpile
+
+  # texpile.com/themes is built from this repository by texpile/texpile's landing workflow
+  publish:
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run landing.yml --repo texpile/texpile --ref master
+        env:
+          GH_TOKEN: ${{ secrets.LANDING_DEPLOY_TOKEN }}
