@@ -1,0 +1,14 @@
+[
+	{
+		"repo": "texpile/themes",
+		"path": "themes/harbor"
+	},
+	{
+		"repo": "texpile/themes",
+		"path": "themes/moss"
+	},
+	{
+		"repo": "texpile/themes",
+		"path": "themes/sepia"
+	}
+]

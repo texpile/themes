@@ -1,5 +1,0 @@
-[
-	{ "name": "harbor", "repo": "texpile/themes", "path": "themes/harbor" },
-	{ "name": "moss", "repo": "texpile/themes", "path": "themes/moss" },
-	{ "name": "sepia", "repo": "texpile/themes", "path": "themes/sepia" }
-]

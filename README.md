@@ -1,74 +1,44 @@
 # Texpile themes
 
-Color themes for [Texpile](https://texpile.com) made by its users. Browse them at [texpile.com/themes](https://texpile.com/themes) or in Texpile under Preferences › Appearance › Browse Themes. Texpile installs a theme in one click.
+Color themes for [Texpile](https://texpile.com) made by its users.
 
-## Add your theme
+Browse them at [texpile.com/themes](https://texpile.com/themes) or in Texpile under Preferences › Appearance › Browse Themes.
 
-Keep your theme in a GitHub repository of your own, in a folder that holds these files:
+## How to list your theme
+
+1. Make the theme. You can follow our docs here: [Writing a theme](https://texpile.com/docs/themes).
+2. Put your theme in a public GitHub repo. It must be under an [OSI-approved license](https://opensource.org/licenses). We recommend MIT.
+3. Open a pull request on this repository that adds your theme to `theme-list.json`.
+
+Your repo must contain `theme.json`, `screenshot.png` and exactly one `.css` file of any name. Fonts and images go in a folder named after the CSS file. Your repo looks like this:
 
 ```
-night-owl.css
-night-owl/
+yourtheme.css
+yourtheme/
   paper.jpg
 theme.json
 screenshot.png
+LICENSE
 ```
 
-| File             | What it is                                                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `<name>.css`     | The theme, exactly as it sits in your themes folder. [Writing a theme](https://texpile.com/docs/themes) explains it.           |
-| `<name>/`        | Optional. The theme's fonts and images: `.woff2`, `.woff`, `.ttf`, `.otf`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif` or `.svg`. |
-| `theme.json`     | The gallery entry, see below.                                                                                                  |
-| `screenshot.png` | Texpile with the theme on. PNG, 16:10, at least 1200 pixels wide and at most 1 MB.                                             |
-
-`theme.json` holds three fields:
-
-| Field         | Type   | Description                                                   |
-| ------------- | ------ | ------------------------------------------------------------- |
-| `label`       | string | The theme's name as the gallery shows it. 1 to 40 characters. |
-| `author`      | string | Your GitHub user name.                                        |
-| `description` | string | One sentence about the theme. At most 140 characters.         |
+`theme.json` is what the gallery shows:
 
 ```json
 {
-	"label": "Night Owl",
+	"label": "Your Theme",
 	"author": "your-github-name",
 	"description": "Deep blue night with soft pastel highlights."
 }
 ```
 
-Then open a pull request that adds your theme to `themes.json` in this repository:
+The line you add to `theme-list.json` in this repository:
 
 ```json
-{ "name": "night-owl", "repo": "your-github-name/texpile-night-owl" }
+{ "repo": "your-github-name/texpile-yourtheme" }
 ```
 
-| Field  | Type   | Default             | Description                                                             |
-| ------ | ------ | ------------------- | ----------------------------------------------------------------------- |
-| `name` | string |                     | The theme's file name without `.css`, in lowercase words joined by `-`. |
-| `repo` | string |                     | Your repository, as `owner/name`. It must be public.                    |
-| `path` | string | the repository root | The folder that holds the theme, for a repository with several themes.  |
-
-A check runs on the pull request and lists anything to fix. Once your theme is listed, the gallery reads it from your repository's default branch. A change you push there reaches the gallery within about 10 minutes.
-
-`themes/` in this repository holds the starter themes.
-
-## What the check asks for
-
-- The CSS parses and has no `@import`.
-- Every `url()` points to a file in the theme's own folder or is a `data:` URL. Texpile loads nothing from the web.
-- The theme and its folder are at most 2 MB.
-- Text is at least 4.5:1 against the background, in light and in dark mode.
-- Every source editor color (`--syntax-*`) is at least 3:1 against the background, in both modes.
-
-To run the check on your computer, clone [texpile/texpile](https://github.com/texpile/texpile) beside this repository, then run it. It clones every listed repository.
-
-```sh
-npm install
-npx playwright install chromium
-TEXPILE_DIR=../texpile npm run check
-```
+When the theme sits in a folder of your repo, add that folder as `"path"`.
 
 ## License
 
-The starter themes and the scripts here are under the MIT License, in [LICENSE](LICENSE). A listed theme keeps the license of its own repository.
+The starter themes in `themes/` and the scripts here are under the MIT License. A listed theme keeps the license of its own repository.

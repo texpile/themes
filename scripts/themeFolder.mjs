@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-export const LIST_FILE = new URL('../themes.json', import.meta.url).pathname;
+export const LIST_FILE = new URL('../theme-list.json', import.meta.url).pathname;
 export const REPO_ROOT = new URL('..', import.meta.url).pathname;
 
 export const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -13,13 +13,27 @@ export const ASSET_EXTENSIONS = ['.woff2', '.woff', '.ttf', '.otf', '.png', '.jp
 export const MAX_THEME_BYTES = 2 * 1024 * 1024;
 export const MAX_SCREENSHOT_BYTES = 1024 * 1024;
 
-/** themes.json: [{ name, repo, path? }] */
+/** theme-list.json: [{ repo, path? }] */
 export function readList() {
 	return JSON.parse(readFileSync(LIST_FILE, 'utf8'));
 }
 
+const LICENSE = /^(licen[cs]e|copying)(\.(md|txt))?$/i;
+
+/** the .css files at the top of a theme folder; a theme has exactly one, and its name is the theme's */
+export function cssFiles(dir) {
+	return readdirSync(dir, { withFileTypes: true })
+		.filter((e) => e.isFile() && e.name.endsWith('.css'))
+		.map((e) => e.name);
+}
+
+export function hasLicense(root) {
+	return readdirSync(root, { withFileTypes: true }).some((e) => e.isFile() && LICENSE.test(e.name));
+}
+
 function walk(dir) {
 	return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+		if (e.name === '.git') return [];
 		const p = join(dir, e.name);
 		return e.isDirectory() ? walk(p) : [p];
 	});

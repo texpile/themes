@@ -18,6 +18,8 @@ import {
 	NAME_MAX,
 	REPO,
 	REPO_ROOT,
+	cssFiles,
+	hasLicense,
 	readList,
 	themeFolder
 } from './themeFolder.mjs';
@@ -45,12 +47,9 @@ function checkFiles(t, problems) {
 	const files = t.files();
 	for (const required of [`${name}.css`, 'theme.json', 'screenshot.png'])
 		if (!files.includes(required)) problems.push(`${required} is missing`);
-	for (const f of files) {
-		if ([`${name}.css`, 'theme.json', 'screenshot.png'].includes(f)) continue;
-		if (!f.startsWith(`${name}/`)) problems.push(`${f}: fonts and images go in the ${name}/ folder`);
-		else if (!ASSET_EXTENSIONS.includes(posix.extname(f).toLowerCase()))
+	for (const f of files)
+		if (f.startsWith(`${name}/`) && !ASSET_EXTENSIONS.includes(posix.extname(f).toLowerCase()))
 			problems.push(`${f}: only ${ASSET_EXTENSIONS.join(' ')} files go in the ${name}/ folder`);
-	}
 	const total = t.installed().reduce((sum, f) => sum + t.size(f), 0);
 	if (total > MAX_THEME_BYTES) problems.push(`the theme is ${(total / 1048576).toFixed(1)} MB, more than 2 MB`);
 }
@@ -199,14 +198,11 @@ async function loadTexpile() {
 	};
 }
 
-function checkEntry(entry, seen, problems) {
+function checkEntry(entry, problems) {
 	const keys = Object.keys(entry ?? {})
 		.sort()
 		.join();
-	if (keys !== 'name,repo' && keys !== 'name,path,repo') problems.push('a themes.json entry holds name, repo and an optional path');
-	if (typeof entry?.name !== 'string' || !NAME.test(entry.name) || entry.name.length > NAME_MAX)
-		problems.push(`name: lowercase words joined by -, at most ${NAME_MAX} letters`);
-	if (seen.has(entry?.name)) problems.push('another theme has this name');
+	if (keys !== 'repo' && keys !== 'path,repo') problems.push('a theme-list.json entry holds repo and an optional path');
 	if (typeof entry?.repo !== 'string' || !REPO.test(entry.repo)) problems.push('repo: owner/name of a GitHub repository');
 	if (entry?.path !== undefined && (typeof entry.path !== 'string' || entry.path.startsWith('/') || entry.path.split('/').includes('..')))
 		problems.push('path: a folder inside the repository');
@@ -230,12 +226,11 @@ const page = await browser.newPage();
 const seen = new Set();
 const clones = [];
 let failed = !Array.isArray(list);
-if (failed) console.log('✗ themes.json must be a list');
+if (failed) console.log('✗ theme-list.json must be a list');
 for (const entry of Array.isArray(list) ? list : []) {
 	const problems = [];
-	checkEntry(entry, seen, problems);
-	seen.add(entry?.name);
-	if (wanted.length && !wanted.includes(entry?.name)) continue;
+	let name;
+	checkEntry(entry, problems);
 	if (!problems.length) {
 		let root = REPO_ROOT;
 		if (entry.repo !== 'texpile/themes') {
@@ -251,19 +246,28 @@ for (const entry of Array.isArray(list) ? list : []) {
 			// nothing to read
 		} else if (!existsSync(dir)) problems.push(`${entry.repo} has no folder ${entry.path}`);
 		else {
-			const t = themeFolder(dir, entry.name);
-			checkFiles(t, problems);
-			const files = t.files();
-			if (files.includes('theme.json')) checkMeta(t, problems);
-			if (files.includes('screenshot.png')) checkScreenshot(t, problems);
-			if (files.includes(`${entry.name}.css`)) {
+			if (!hasLicense(root)) problems.push(`${entry.repo} has no LICENSE file`);
+			const css = cssFiles(dir);
+			if (css.length !== 1) problems.push(`the folder holds ${css.length} .css files, and a theme is exactly one`);
+			else name = css[0].slice(0, -'.css'.length);
+			if (name && (!NAME.test(name) || name.length > NAME_MAX))
+				problems.push(`${name}.css: name the file in lowercase words joined by -, at most ${NAME_MAX} letters`);
+			else if (name && seen.has(name)) problems.push(`another listed theme is also called ${name}`);
+			if (name) seen.add(name);
+			if (wanted.length && !wanted.includes(name) && !wanted.includes(entry.repo)) continue;
+			if (name && !problems.length) {
+				const t = themeFolder(dir, name);
+				checkFiles(t, problems);
+				const files = t.files();
+				if (files.includes('theme.json')) checkMeta(t, problems);
+				if (files.includes('screenshot.png')) checkScreenshot(t, problems);
 				checkCss(t, problems);
 				await checkContrast(page, texpile, t, problems);
 			}
 		}
 	}
 	if (problems.length) failed = true;
-	const label = `${entry?.name} (${entry?.repo}${entry?.path ? `/${entry.path}` : ''})`;
+	const label = `${name ?? '?'} (${entry?.repo}${entry?.path ? `/${entry.path}` : ''})`;
 	console.log(problems.length ? `✗ ${label}\n${problems.map((p) => `  - ${p}`).join('\n')}` : `✓ ${label}`);
 }
 await browser.close();
