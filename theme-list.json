@@ -2,5 +2,9 @@
 	{
 		"repo": "texpile/themes",
 		"path": "themes/industrial"
+	},
+	{
+		"repo": "texpile/themes",
+		"path": "themes/windows-95"
 	}
 ]

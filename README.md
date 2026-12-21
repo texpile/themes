@@ -42,4 +42,4 @@ When the theme sits in a folder of your repo, add that folder as `"path"`.
 
 ## License
 
-The starter theme in `themes/` and the scripts here are under the MIT License. A listed theme keeps the license of its own repository.
+The themes in `themes/` and the scripts here are under the MIT License. A listed theme keeps the license of its own repository.
