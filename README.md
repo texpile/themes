@@ -10,7 +10,7 @@ Browse them at [texpile.com/themes](https://texpile.com/themes) or in Texpile un
 2. Put your theme in a public GitHub repo. It must be under an [OSI-approved license](https://opensource.org/licenses). We recommend MIT.
 3. Open a pull request on this repository that adds your theme to `theme-list.json`.
 
-Your repo must contain `theme.json`, `screenshot.png` and exactly one `.css` file of any name. Fonts and images go in a folder named after the CSS file. Your repo looks like this:
+Your repo must contain `theme.json`, `screenshot.png` and exactly one `.css` file of any name. Fonts and images go in a folder named after the CSS file. Up to two more screenshots go in `screenshot-2.png` and `screenshot-3.png`. Your repo looks like this:
 
 ```
 yourtheme.css
@@ -18,6 +18,7 @@ yourtheme/
   paper.jpg
 theme.json
 screenshot.png
+screenshot-2.png
 LICENSE
 ```
 
@@ -41,4 +42,4 @@ When the theme sits in a folder of your repo, add that folder as `"path"`.
 
 ## License
 
-The starter themes in `themes/` and the scripts here are under the MIT License. A listed theme keeps the license of its own repository.
+The starter theme in `themes/` and the scripts here are under the MIT License. A listed theme keeps the license of its own repository.

@@ -18,6 +18,7 @@ import {
 	NAME_MAX,
 	REPO,
 	REPO_ROOT,
+	SCREENSHOTS,
 	cssFiles,
 	hasLicense,
 	readList,
@@ -77,14 +78,14 @@ function pngSize(bytes) {
 	return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 }
 
-function checkScreenshot(t, problems) {
-	const bytes = readFileSync(t.path('screenshot.png'));
+function checkScreenshot(t, file, problems) {
+	const bytes = readFileSync(t.path(file));
 	const size = pngSize(bytes);
-	if (!size) return problems.push('screenshot.png is not a PNG');
-	if (bytes.length > MAX_SCREENSHOT_BYTES) problems.push('screenshot.png is more than 1 MB');
+	if (!size) return problems.push(`${file} is not a PNG`);
+	if (bytes.length > MAX_SCREENSHOT_BYTES) problems.push(`${file} is more than 1 MB`);
 	const ratio = size.width / size.height;
 	if (size.width < 1200 || ratio < 1.5 || ratio > 1.7)
-		problems.push(`screenshot.png is ${size.width}x${size.height}; take it 16:10 and at least 1200 wide`);
+		problems.push(`${file} is ${size.width}x${size.height}; take it 16:10 and at least 1200 wide`);
 }
 
 function urlRefs(value) {
@@ -260,7 +261,9 @@ for (const entry of Array.isArray(list) ? list : []) {
 				checkFiles(t, problems);
 				const files = t.files();
 				if (files.includes('theme.json')) checkMeta(t, problems);
-				if (files.includes('screenshot.png')) checkScreenshot(t, problems);
+				for (const shot of SCREENSHOTS) if (files.includes(shot)) checkScreenshot(t, shot, problems);
+				if (files.includes('screenshot-3.png') && !files.includes('screenshot-2.png'))
+					problems.push('screenshot-3.png needs a screenshot-2.png');
 				checkCss(t, problems);
 				await checkContrast(page, texpile, t, problems);
 			}

@@ -12,6 +12,8 @@ export const GITHUB_LOGIN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 export const ASSET_EXTENSIONS = ['.woff2', '.woff', '.ttf', '.otf', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg'];
 export const MAX_THEME_BYTES = 2 * 1024 * 1024;
 export const MAX_SCREENSHOT_BYTES = 1024 * 1024;
+/** the first is required */
+export const SCREENSHOTS = ['screenshot.png', 'screenshot-2.png', 'screenshot-3.png'];
 
 /** theme-list.json: [{ repo, path? }] */
 export function readList() {
