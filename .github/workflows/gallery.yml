@@ -1,0 +1,38 @@
+name: gallery
+
+# rebuilds gallery.json, which texpile.com/themes serves; hourly so a theme in its author's repo updates on its own
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - theme-list.json
+      - themes/**
+      - scripts/gallery.mjs
+      - scripts/themeFolder.mjs
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gallery
+  cancel-in-progress: false
+
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: node scripts/gallery.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - run: bash scripts/commitGallery.sh

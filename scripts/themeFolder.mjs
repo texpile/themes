@@ -1,9 +1,10 @@
 // the gallery list and what a listed theme's folder holds
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export const LIST_FILE = new URL('../theme-list.json', import.meta.url).pathname;
-export const REPO_ROOT = new URL('..', import.meta.url).pathname;
+export const LIST_FILE = fileURLToPath(new URL('../theme-list.json', import.meta.url));
+export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 export const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const NAME_MAX = 40;

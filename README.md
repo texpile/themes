@@ -40,6 +40,8 @@ The line you add to `theme-list.json` in this repository:
 
 When the theme sits in a folder of your repo, add that folder as `"path"`.
 
+The gallery reads your repo every hour, so a change you push shows up within the hour.
+
 ## License
 
 The themes in `themes/` and the scripts here are under the MIT License. A listed theme keeps the license of its own repository.
