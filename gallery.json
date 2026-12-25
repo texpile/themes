@@ -2,6 +2,22 @@
 	"v": 1,
 	"themes": [
 		{
+			"name": "industrial",
+			"label": "Industrial",
+			"author": "louisqli",
+			"description": "Heavy metallic.",
+			"repo": "texpile/themes",
+			"shots": 3,
+			"files": [
+				{
+					"path": "industrial.css",
+					"size": 35058,
+					"sha": "064ca2931ca204a0acce804a312d4adece0e2ee1"
+				}
+			],
+			"path": "themes/industrial"
+		},
+		{
 			"name": "windows-95",
 			"label": "Windows 95",
 			"author": "louisqli",
@@ -19,6 +35,11 @@
 		}
 	],
 	"sources": {
+		"industrial": {
+			"repo": "texpile/themes",
+			"commit": "c4a2cc7036c0ded9ac878eebd03be321cb7503b7",
+			"dir": "themes/industrial/"
+		},
 		"windows-95": {
 			"repo": "texpile/themes",
 			"commit": "c4a2cc7036c0ded9ac878eebd03be321cb7503b7",
